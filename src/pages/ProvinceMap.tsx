@@ -17,7 +17,7 @@ export default function ProvinceMap() {
     setError('')
     setGeoJson(null)
 
-    fetch(`https://geo.datav.aliyun.com/areas_v3/bound/${meta.geoCode}_full.json`)
+    fetch(`/geojson/${meta.geoCode}_full.json`)
       .then((r) => {
         if (!r.ok) throw new Error('Fetch failed')
         return r.json()

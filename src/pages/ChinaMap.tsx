@@ -8,7 +8,7 @@ export default function ChinaMap() {
   const [geoJson, setGeoJson] = useState<any>(null)
 
   useEffect(() => {
-    fetch('https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json')
+    fetch('/geojson/100000_full.json')
       .then((r) => r.json())
       .then(setGeoJson)
       .catch((err) => {

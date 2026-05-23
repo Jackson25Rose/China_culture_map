@@ -1,28 +1,35 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
 import MapChart from '../components/MapChart'
 import { getCity, moduleMeta } from '../data'
 
 export default function CityOverview() {
   const { cityId } = useParams<{ cityId: string }>()
-  const navigate = useNavigate()
   const [geoJson, setGeoJson] = useState<any>(null)
 
   const city = cityId ? getCity(cityId) : null
 
   useEffect(() => {
     if (!cityId || !city) return
-    // Try to load city geo
-    fetch(`https://geo.datav.aliyun.com/areas_v3/bound/${city.geoCode}_full.json`)
+    // Try local first, then DataV API, then local import
+    fetch(`/geojson/${city.geoCode}_full.json`)
       .then((r) => {
-        if (!r.ok) throw new Error('Fetch failed')
+        if (!r.ok) throw new Error('Not found')
         return r.json()
       })
       .then(setGeoJson)
       .catch(() => {
-        import(`../data/cities-geo/${cityId}.json`)
-          .then((m) => setGeoJson(m.default))
-          .catch(() => setGeoJson(null))
+        fetch(`https://geo.datav.aliyun.com/areas_v3/bound/${city.geoCode}_full.json`)
+          .then((r) => {
+            if (!r.ok) throw new Error('Fetch failed')
+            return r.json()
+          })
+          .then(setGeoJson)
+          .catch(() => {
+            import(`../data/cities-geo/${cityId}.json`)
+              .then((m) => setGeoJson(m.default))
+              .catch(() => setGeoJson(null))
+          })
       })
   }, [cityId])
 
