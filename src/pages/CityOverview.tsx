@@ -11,7 +11,7 @@ export default function CityOverview() {
 
   useEffect(() => {
     if (!cityId || !city) return
-    // Try local first, then DataV API, then local import
+    // Load city geo from local static files
     fetch(`/geojson/${city.geoCode}_full.json`)
       .then((r) => {
         if (!r.ok) throw new Error('Not found')
@@ -19,17 +19,10 @@ export default function CityOverview() {
       })
       .then(setGeoJson)
       .catch(() => {
-        fetch(`https://geo.datav.aliyun.com/areas_v3/bound/${city.geoCode}_full.json`)
-          .then((r) => {
-            if (!r.ok) throw new Error('Fetch failed')
-            return r.json()
-          })
-          .then(setGeoJson)
-          .catch(() => {
-            import(`../data/cities-geo/${cityId}.json`)
-              .then((m) => setGeoJson(m.default))
-              .catch(() => setGeoJson(null))
-          })
+        // Fallback: try built-in geo data
+        import(`../data/cities-geo/${cityId}.json`)
+          .then((m) => setGeoJson(m.default))
+          .catch(() => setGeoJson(null))
       })
   }, [cityId])
 
