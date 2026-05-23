@@ -1,0 +1,648 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --primary: #1a56db;
+  --primary-light: #e8f0fe;
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text: #1e293b;
+  --text-secondary: #64748b;
+  --border: #e2e8f0;
+  --hover: #f1f5f9;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============================================================
+   Province Background Layer (fixed, behind all content)
+   ============================================================ */
+.province-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.province-bg-gradient {
+  position: absolute;
+  inset: 0;
+  opacity: 0.18;
+  transition: opacity 0.8s ease;
+}
+
+/* Floating orbs - large blurred circles */
+.province-bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.20;
+  filter: blur(60px);
+  transition: opacity 0.8s ease;
+}
+
+.province-bg-orb--1 {
+  width: 60vw;
+  height: 60vw;
+  top: -10%;
+  left: -5%;
+  animation: orbFloat1 18s ease-in-out infinite;
+}
+
+.province-bg-orb--2 {
+  width: 50vw;
+  height: 50vw;
+  top: 40%;
+  right: -10%;
+  animation: orbFloat2 22s ease-in-out infinite;
+}
+
+.province-bg-orb--3 {
+  width: 40vw;
+  height: 40vw;
+  bottom: -10%;
+  left: 30%;
+  animation: orbFloat3 20s ease-in-out infinite;
+}
+
+@keyframes orbFloat1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25%  { transform: translate(4vw, 3vh) scale(1.08); }
+  50%  { transform: translate(-2vw, 6vh) scale(0.94); }
+  75%  { transform: translate(3vw, -2vh) scale(1.05); }
+}
+
+@keyframes orbFloat2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(-5vw, -4vh) scale(1.1); }
+  66%  { transform: translate(3vw, 5vh) scale(0.92); }
+}
+
+@keyframes orbFloat3 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  30%  { transform: translate(3vw, -5vh) scale(1.06); }
+  60%  { transform: translate(-4vw, -2vh) scale(0.96); }
+}
+
+/* ============================================================
+   Page root (content sits above background)
+   ============================================================ */
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 1;
+}
+
+/* ============================================================
+   Header
+   ============================================================ */
+.header {
+  background: linear-gradient(135deg, #1e3a5f 0%, #1a56db 100%);
+  background-size: 200% 200%;
+  color: white;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 10;
+  animation: headerShimmer 8s ease-in-out infinite;
+}
+
+@keyframes headerShimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.header h1 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.header .subtitle {
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+/* ============================================================
+   Breadcrumb
+   ============================================================ */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  position: relative;
+  z-index: 5;
+  animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+  from { transform: translateY(-100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.breadcrumb a {
+  color: var(--primary);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.breadcrumb a:hover {
+  color: #0d47a1;
+  text-decoration: underline;
+}
+
+.breadcrumb .sep {
+  color: var(--text-secondary);
+}
+
+.breadcrumb .current {
+  color: var(--text-secondary);
+}
+
+/* ============================================================
+   Page Layout
+   ============================================================ */
+.page-body {
+  flex: 1;
+  display: flex;
+  gap: 24px;
+  padding: 24px;
+  position: relative;
+  z-index: 1;
+  animation: fadeInUp 0.5s ease-out;
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   Map Container
+   ============================================================ */
+.map-container {
+  flex: 1;
+  min-height: 500px;
+  background: var(--card-bg);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  overflow: hidden;
+  animation: fadeInUp 0.6s ease-out;
+  transition: box-shadow 0.3s ease;
+}
+
+.map-container:hover {
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+/* ============================================================
+   Sidebar
+   ============================================================ */
+.sidebar {
+  width: 340px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.info-card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  animation: fadeInUp 0.5s ease-out;
+  transition: box-shadow 0.3s ease;
+}
+
+.info-card:hover {
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+}
+
+.info-card h3 {
+  font-size: 16px;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+
+.info-card .stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.info-card .stat-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.info-card .stat-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.info-card .stat-value {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* Province theme items display */
+.theme-items-card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 16px 20px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  animation: fadeInUp 0.55s ease-out;
+  border-left: 3px solid var(--primary);
+  transition: all 0.3s ease;
+}
+
+.theme-items-card:hover {
+  border-left-width: 5px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+}
+
+.theme-items-card h4 {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+}
+
+.theme-items-card .theme-items {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text);
+}
+
+.theme-item-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  margin: 2px 4px 2px 0;
+  border-radius: 12px;
+  font-size: 12px;
+  background: var(--hover);
+  color: var(--text);
+  transition: all 0.2s;
+}
+
+.theme-item-tag:hover {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+/* Sidebar city list items */
+.city-list-item {
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  background: #f8fafc;
+  transition: all 0.2s ease;
+}
+
+.city-list-item:hover {
+  background: #e8f0fe;
+  transform: translateX(4px);
+}
+
+/* ============================================================
+   Module Cards Grid
+   ============================================================ */
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+  padding: 24px;
+}
+
+.module-card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  text-decoration: none;
+  color: var(--text);
+  border: 2px solid transparent;
+  position: relative;
+  overflow: hidden;
+  animation: cardEntrance 0.5s ease-out backwards;
+}
+
+.module-card:nth-child(1) { animation-delay: 0.05s; }
+.module-card:nth-child(2) { animation-delay: 0.1s; }
+.module-card:nth-child(3) { animation-delay: 0.15s; }
+.module-card:nth-child(4) { animation-delay: 0.2s; }
+.module-card:nth-child(5) { animation-delay: 0.25s; }
+.module-card:nth-child(6) { animation-delay: 0.3s; }
+
+@keyframes cardEntrance {
+  from { opacity: 0; transform: translateY(20px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.module-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(135deg, #1a56db, #3b82f6);
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+}
+
+.module-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  border-color: var(--primary);
+}
+
+.module-card:hover::before {
+  transform: scaleX(1);
+}
+
+.module-card .module-icon {
+  font-size: 36px;
+  margin-bottom: 8px;
+  transition: transform 0.3s ease;
+}
+
+.module-card:hover .module-icon {
+  transform: scale(1.15);
+}
+
+.module-card .module-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* ============================================================
+   City Banner
+   ============================================================ */
+.city-banner {
+  background: linear-gradient(135deg, #1e3a5f 0%, #2d6abf 100%);
+  background-size: 200% 200%;
+  color: white;
+  padding: 32px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  position: relative;
+  z-index: 5;
+  animation: headerShimmer 8s ease-in-out infinite, fadeInUp 0.5s ease-out;
+}
+
+.city-banner h1 {
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.city-banner .city-meta {
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+/* ============================================================
+   Back Button
+   ============================================================ */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--primary);
+  text-decoration: none;
+  font-size: 14px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.back-btn:hover {
+  background: var(--primary-light);
+  transform: translateX(-2px);
+}
+
+/* ============================================================
+   Content / Module Detail Page
+   ============================================================ */
+.content-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  position: relative;
+  z-index: 1;
+  animation: fadeInUp 0.5s ease-out;
+}
+
+.content-page h2 {
+  font-size: 24px;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--primary);
+}
+
+.content-page h3 {
+  font-size: 18px;
+  margin: 24px 0 12px;
+}
+
+.content-page p {
+  margin-bottom: 12px;
+  line-height: 1.8;
+}
+
+.content-page ul {
+  margin: 8px 0 16px 20px;
+}
+
+.content-page li {
+  margin-bottom: 6px;
+}
+
+/* Module nav pills */
+.module-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.module-nav a {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  text-decoration: none;
+  color: var(--text-secondary);
+  background: var(--hover);
+  transition: all 0.25s ease;
+}
+
+.module-nav a:hover {
+  background: var(--primary-light);
+  color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.module-nav a.active {
+  background: var(--primary);
+  color: white;
+  box-shadow: 0 2px 8px rgba(26,86,219,0.3);
+}
+
+/* ============================================================
+   City Overview Layout
+   ============================================================ */
+.city-overview-layout {
+  display: flex;
+  gap: 24px;
+  padding: 24px;
+  flex: 1;
+  position: relative;
+  z-index: 1;
+}
+
+.city-overview-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: fadeInUp 0.5s ease-out;
+}
+
+.city-overview-side {
+  width: 340px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: fadeInUp 0.6s ease-out;
+}
+
+/* ============================================================
+   Markdown Body
+   ============================================================ */
+.markdown-body {
+  animation: fadeInUp 0.5s ease-out;
+}
+
+.markdown-body h2 {
+  font-size: 20px;
+  margin: 28px 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.markdown-body h3 {
+  font-size: 16px;
+  margin: 20px 0 10px;
+}
+
+.markdown-body p {
+  margin-bottom: 12px;
+  line-height: 1.8;
+}
+
+.markdown-body ul, .markdown-body ol {
+  margin: 8px 0 16px 20px;
+}
+
+.markdown-body li {
+  margin-bottom: 6px;
+}
+
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+}
+
+.markdown-body th, .markdown-body td {
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 14px;
+}
+
+.markdown-body th {
+  background: var(--hover);
+  font-weight: 600;
+}
+
+.markdown-body strong {
+  color: var(--text);
+}
+
+.markdown-body hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 24px 0;
+}
+
+.markdown-body blockquote {
+  border-left: 4px solid var(--primary);
+  padding: 8px 16px;
+  margin: 16px 0;
+  background: var(--primary-light);
+  border-radius: 0 6px 6px 0;
+}
+
+/* ============================================================
+   Loading State
+   ============================================================ */
+.loading-pulse {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 900px) {
+  .page-body {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: 100%;
+  }
+  .city-overview-layout {
+    flex-direction: column;
+  }
+  .city-overview-side {
+    width: 100%;
+  }
+  .module-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
